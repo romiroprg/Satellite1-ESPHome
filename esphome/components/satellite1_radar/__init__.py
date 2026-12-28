@@ -13,7 +13,11 @@ from esphome.components import (
     text_sensor,
     uart,
 )
-from esphome.components.esp32 import include_builtin_idf_component
+from esphome.components.esp32 import (
+    add_idf_component,
+    idf_version,
+    include_builtin_idf_component,
+)
 from esphome.const import (
     CONF_DISABLED_BY_DEFAULT,
     CONF_ESPHOME,
@@ -235,7 +239,11 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 
 
 async def to_code(config):
-    include_builtin_idf_component("json")
+    if idf_version() >= cv.Version(6, 0, 0):
+        # ESP-IDF 6 moved cJSON out of the framework into the component registry
+        add_idf_component(name="espressif/cjson", ref="1.7.19~2")
+    else:
+        include_builtin_idf_component("json")
     include_builtin_idf_component("esp_http_server")
 
     var = cg.new_Pvariable(config[CONF_ID])
